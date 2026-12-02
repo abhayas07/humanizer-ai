@@ -17,6 +17,8 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
+import { POST } from "@/app/api/humanize/route";
+
 describe("POST /api/humanize", () => {
   beforeEach(() => {
     cookieStore.clear();
@@ -25,7 +27,6 @@ describe("POST /api/humanize", () => {
   });
 
   it("returns 400 for invalid JSON", async () => {
-    const { POST } = await import("@/app/api/humanize/route");
     const req = new NextRequest("http://localhost:3000/api/humanize", {
       method: "POST",
       body: "{bad-json",
@@ -36,7 +37,6 @@ describe("POST /api/humanize", () => {
   });
 
   it("returns 400 when text is empty", async () => {
-    const { POST } = await import("@/app/api/humanize/route");
     const req = new NextRequest("http://localhost:3000/api/humanize", {
       method: "POST",
       body: JSON.stringify({ text: "", mode: "casual", strength: "balanced" }),
@@ -47,7 +47,6 @@ describe("POST /api/humanize", () => {
   });
 
   it("returns 200 with explicit mock flag and decremented quota in dev mock mode", async () => {
-    const { POST } = await import("@/app/api/humanize/route");
     const req = new NextRequest("http://localhost:3000/api/humanize", {
       method: "POST",
       body: JSON.stringify({
@@ -82,7 +81,6 @@ describe("POST /api/humanize", () => {
       }),
     );
 
-    const { POST } = await import("@/app/api/humanize/route");
     const req = new NextRequest("http://localhost:3000/api/humanize", {
       method: "POST",
       body: JSON.stringify({
