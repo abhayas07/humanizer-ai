@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight, User } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, X, ArrowUpRight, User, LogOut } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { useToast } from "@/components/ui/Toast";
+import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 export interface NavUser {
@@ -22,7 +24,22 @@ const NAV_LINKS = [
 
 export function NavbarClient({ user }: { user: NavUser | null }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { toast } = useToast();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [signingOut, setSigningOut] = React.useState(false);
+
+  const handleSignOut = async () => {
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) return;
+    setSigningOut(true);
+    await supabase.auth.signOut();
+    setMobileOpen(false);
+    toast({ title: "Signed out", type: "info" });
+    router.push("/");
+    router.refresh();
+    setSigningOut(false);
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#07070a]/85 backdrop-blur-xl">
@@ -73,6 +90,17 @@ export function NavbarClient({ user }: { user: NavUser | null }) {
                 Open Studio
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                aria-label="Log out"
+                title="Log out"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#101016] px-3 text-xs font-medium text-zinc-300 transition-colors hover:border-white/15 hover:bg-[#171721] hover:text-white cursor-pointer disabled:opacity-50"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Log out</span>
+              </button>
             </>
           ) : (
             <>
@@ -141,6 +169,15 @@ export function NavbarClient({ user }: { user: NavUser | null }) {
                 >
                   Open Studio
                 </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  disabled={signingOut}
+                  className="mt-1 inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-[#101016] px-4 text-sm font-medium text-zinc-200 hover:bg-[#171721] cursor-pointer disabled:opacity-50"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Log out
+                </button>
               </>
             ) : (
               <div className="grid grid-cols-2 gap-2 pt-1">

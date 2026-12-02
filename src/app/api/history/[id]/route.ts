@@ -29,11 +29,12 @@ export async function DELETE(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { error } = await supabase
+  const { data: deleted, error } = await supabase
     .from("rewrites")
     .delete()
     .eq("id", id)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .select("id");
 
   if (error) {
     return NextResponse.json(
@@ -42,5 +43,12 @@ export async function DELETE(
     );
   }
 
-  return NextResponse.json({ ok: true });
+  if (!deleted || deleted.length === 0) {
+    return NextResponse.json(
+      { error: "Rewrite entry not found." },
+      { status: 404 },
+    );
+  }
+
+  return NextResponse.json({ ok: true, id });
 }

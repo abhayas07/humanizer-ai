@@ -329,13 +329,38 @@ export function HistoryClient({ initialItems }: { initialItems: RewriteRecord[] 
                           {item.original_text}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-[#7C5CFF]/25 bg-[#12121b] p-4">
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#A58EFF]">
+                      <div className="rounded-xl border border-[#7C5CFF]/25 bg-[#12121b] p-4 space-y-3">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[#A58EFF]">
                           Refined Output
                         </p>
                         <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-100">
                           {item.rewritten_text}
                         </p>
+                        {Array.isArray(item.variations) && item.variations.length > 1 && (
+                          <div className="border-t border-white/[0.08] pt-3 space-y-2">
+                            <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                              Other Saved Variations ({item.variations.length - 1})
+                            </p>
+                            {item.variations.slice(1).map((variant, vIdx) => (
+                              <div
+                                key={vIdx}
+                                className="rounded-lg border border-white/[0.06] bg-[#0b0b12] p-3 text-xs leading-relaxed text-zinc-300"
+                              >
+                                <div className="mb-1 flex items-center justify-between text-[11px] text-zinc-500">
+                                  <span>Variation {vIdx + 2}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy(`${item.id}-v${vIdx}`, variant)}
+                                    className="text-[#A58EFF] hover:text-white cursor-pointer"
+                                  >
+                                    {copiedId === `${item.id}-v${vIdx}` ? "Copied" : "Copy"}
+                                  </button>
+                                </div>
+                                <p className="whitespace-pre-wrap">{variant}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   ) : (

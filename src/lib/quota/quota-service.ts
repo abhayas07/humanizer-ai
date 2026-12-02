@@ -106,7 +106,12 @@ export async function recordAuthenticatedRewrite(params: {
   model: string;
   isMock: boolean;
   plan?: string;
-}): Promise<{ savedId: string | null; quota: QuotaStatus }> {
+}): Promise<{
+  savedId: string | null;
+  historySaved: boolean;
+  saveError?: string;
+  quota: QuotaStatus;
+}> {
   const supabase = await createServerSupabaseClient();
   const limit = APP_LIMITS.freeDailyRewrites;
   const today = getUtcDateKey();
@@ -114,6 +119,8 @@ export async function recordAuthenticatedRewrite(params: {
   if (!supabase) {
     return {
       savedId: null,
+      historySaved: false,
+      saveError: "Supabase client is not configured.",
       quota: {
         used: 1,
         limit,
@@ -128,7 +135,7 @@ export async function recordAuthenticatedRewrite(params: {
   const inputWords = countWords(params.originalText);
   const outputWords = countWords(primaryOutput);
 
-  const { data: inserted } = await supabase
+  const { data: inserted, error: insertError } = await supabase
     .from("rewrites")
     .insert({
       user_id: params.userId,
@@ -147,6 +154,10 @@ export async function recordAuthenticatedRewrite(params: {
     })
     .select("id")
     .single();
+
+  if (insertError) {
+    console.error("[Supabase] Failed to save rewrite history:", insertError.message);
+  }
 
   let usedCount = 0;
   const { data: rpcData, error: rpcError } = await supabase.rpc(
@@ -168,7 +179,7 @@ export async function recordAuthenticatedRewrite(params: {
     const nextRewrites = (existing?.rewrite_count ?? 0) + 1;
     const nextWords = (existing?.words_processed ?? 0) + inputWords;
 
-    await supabase.from("usage").upsert(
+    const { error: upsertError } = await supabase.from("usage").upsert(
       {
         user_id: params.userId,
         usage_date: today,
@@ -177,11 +188,16 @@ export async function recordAuthenticatedRewrite(params: {
       },
       { onConflict: "user_id,usage_date" },
     );
+    if (upsertError) {
+      console.error("[Supabase] Failed to update daily usage:", upsertError.message);
+    }
     usedCount = nextRewrites;
   }
 
   return {
     savedId: inserted?.id ?? null,
+    historySaved: Boolean(inserted?.id),
+    saveError: insertError?.message,
     quota: {
       used: usedCount,
       limit,

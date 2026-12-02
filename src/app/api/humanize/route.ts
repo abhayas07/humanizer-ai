@@ -101,6 +101,7 @@ export async function POST(request: NextRequest) {
         model: result.model,
         isMock: result.isMock,
         savedId: saved.savedId,
+        historySaved: saved.historySaved,
         quota: saved.quota,
       });
     }

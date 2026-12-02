@@ -55,11 +55,34 @@ export async function getServerUserContext(): Promise<{
 
   if (error || !user) return null;
 
-  const { data: profile } = await supabase
+  let { data: profile } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", user.id)
     .maybeSingle();
+
+  if (!profile) {
+    const fallbackName =
+      (typeof user.user_metadata?.full_name === "string" &&
+        user.user_metadata.full_name.trim()) ||
+      user.email?.split("@")[0] ||
+      "Writer";
+
+    const { data: created } = await supabase
+      .from("profiles")
+      .upsert(
+        {
+          id: user.id,
+          email: user.email ?? null,
+          full_name: fallbackName,
+        },
+        { onConflict: "id" },
+      )
+      .select("*")
+      .maybeSingle();
+
+    profile = created;
+  }
 
   return {
     user,
