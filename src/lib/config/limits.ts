@@ -76,6 +76,15 @@ export const APP_LIMITS = {
   ),
   rateLimitPerMinute: parsePositiveInt(process.env.RATE_LIMIT_PER_MINUTE, 20),
   defaultGeminiModel: process.env.GEMINI_MODEL || "gemini-4-hydrogen",
+  detectorMaxChars: parsePositiveInt(process.env.NEXT_PUBLIC_DETECTOR_MAX_CHARS, 20000),
+  detectorMinChars: 20,
+  detectorMaxWords: parsePositiveInt(process.env.DETECTOR_MAX_WORDS, 3500),
+  detectorMaxFileBytes: parsePositiveInt(
+    process.env.NEXT_PUBLIC_DETECTOR_MAX_FILE_BYTES,
+    2 * 1024 * 1024,
+  ),
+  guestDailyDetections: parsePositiveInt(process.env.GUEST_DAILY_DETECTION_LIMIT, 20),
+  freeDailyDetections: parsePositiveInt(process.env.FREE_DAILY_DETECTION_LIMIT, 100),
 } as const;
 
 export const APP_META = {

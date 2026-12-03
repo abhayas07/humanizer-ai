@@ -18,7 +18,13 @@
   - Server-side `@google/genai` Interactions API integration (`gemini-4-hydrogen` default, configurable via `GEMINI_MODEL`)
   - Clean `HumanizerProvider` interface so additional providers can be added easily
   - Honest **Development Mock Mode** when `GEMINI_API_KEY` is omitted locally — clearly flagged in both the API response (`isMock: true`) and the UI banner
-- **Supabase Auth, PostgreSQL & RLS (`supabase/migrations/001_initial_schema.sql`)**
+- **AI Content Detection Module (`/detector`, `/detector/history`)**
+  - Dedicated modular analysis engine (`src/lib/detector/`) separate from the Gemini Humanizer — never uses Gemini alone as an AI detector
+  - Supports pasted paragraphs, essays, bullet lists, numbered lists, short texts, and `.txt` / `.docx` file uploads with structure preservation
+  - **Honest default mode:** Runs local **Heuristic Writing-Pattern Analysis** when no external validated detector is configured, clearly labeled as heuristic pattern analysis (omitting calibrated human-likelihood scores and including an explicit uncertainty warning)
+  - **Optional external validated detector:** Supports custom HTTP detector endpoints (`DETECTOR_API_URL` + `DETECTOR_API_KEY`) or Hugging Face classification models (`HUGGINGFACE_API_KEY` + `HUGGINGFACE_DETECTOR_MODEL`)
+  - **Consent-gated storage:** Submitted text is only saved to `public.detection_reports` (protected by RLS) when an authenticated user explicitly opts in
+- **Supabase Auth, PostgreSQL & RLS (`supabase/migrations/`)**
   - Email/password login and signup (`/login`, `/signup`)
   - `profiles`, `rewrites`, and `usage` tables protected by strict Row Level Security (`auth.uid()`)
   - Dashboard (`/dashboard`) with daily quota meter, word metrics, and recent activity
@@ -38,6 +44,8 @@ src/
   app/
     page.tsx                 # Landing page (hero, features, how it works, FAQ, footer)
     humanizer/page.tsx       # Side-by-side Humanizer Studio
+    detector/page.tsx        # AI Content Detector (text, TXT, DOCX)
+    detector/history/page.tsx # Opt-in Detection History
     dashboard/page.tsx       # Authenticated usage & recent activity dashboard
     history/page.tsx         # Searchable & deletable rewrite history
     settings/page.tsx        # Profile & default mode/strength settings
@@ -87,11 +95,11 @@ cp .env.example .env.local
 
 ### 3. Run Supabase database migrations
 
-Open your Supabase project's **SQL Editor** and run the contents of:
+Open your Supabase project's **SQL Editor** and run the migrations in order:
 
-```text
-supabase/migrations/001_initial_schema.sql
-```
+1. `supabase/migrations/001_initial_schema.sql` (`profiles`, `rewrites`, `usage`, RLS, triggers)
+2. `supabase/migrations/002_grants_and_rls_verify.sql` (explicit `authenticated` role grants)
+3. `supabase/migrations/003_detection_reports.sql` (`detection_reports` table, RLS, and `usage.detection_count`)
 
 This creates:
 - `public.profiles`, `public.rewrites`, and `public.usage`

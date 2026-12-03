@@ -143,7 +143,13 @@ export function HistoryClient({ initialItems }: { initialItems: RewriteRecord[] 
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/detector/history"
+            className="inline-flex h-10 items-center rounded-xl border border-white/[0.1] bg-[#101016] px-4 text-xs font-medium text-zinc-200 hover:bg-[#171721]"
+          >
+            Detection History
+          </Link>
           {items.length > 0 && (
             <Button
               variant="danger"

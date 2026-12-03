@@ -4,9 +4,11 @@ import { Logo } from "@/components/brand/Logo";
 const FOOTER_LINKS = {
   Product: [
     { label: "Humanizer", href: "/humanizer" },
+    { label: "AI Detector", href: "/detector" },
     { label: "Free Access", href: "/pricing" },
     { label: "Dashboard", href: "/dashboard" },
-    { label: "History", href: "/history" },
+    { label: "Rewrite History", href: "/history" },
+    { label: "Detection History", href: "/detector/history" },
   ],
   Account: [
     { label: "Sign in", href: "/login" },

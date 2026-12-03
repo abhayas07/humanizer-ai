@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     /\/$/,
     "",
   );
-  const routes = ["/", "/humanizer", "/pricing", "/login", "/signup"];
+  const routes = ["/", "/humanizer", "/detector", "/pricing", "/login", "/signup"];
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,

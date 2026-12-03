@@ -17,6 +17,7 @@ export interface NavUser {
 
 const NAV_LINKS = [
   { href: "/humanizer", label: "Humanizer" },
+  { href: "/detector", label: "AI Detector" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/history", label: "History" },
   { href: "/pricing", label: "Free Access" },
